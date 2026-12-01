@@ -1,7 +1,15 @@
 import { motion, useReducedMotion } from 'framer-motion'
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { ArrowDown, ArrowUpRight, Github, Linkedin, Mail, Menu } from './components/Icons'
 import portrait from './assets/aminul-portrait.png'
+import bioSkinHome from './assets/projects/bioskinbd-home.png'
+import bioSkinAbout from './assets/projects/bioskinbd-about.png'
+import bloodFinderHome from './assets/projects/bloodfinder-home.png'
+import bloodFinderAbout from './assets/projects/bloodfinder-about.png'
+import onlineJobPortalHome from './assets/projects/onlinejobportal-home.jpg'
+import onlineJobPortalCompany from './assets/projects/onlinejobportal-company.jpg'
+import teachMateMarks from './assets/projects/teachmate-student-marks.png'
+import teachMateAdmin from './assets/projects/teachmate-admin.png'
 
 const navItems = ['About', 'Skills', 'Experience', 'Education', 'Projects', 'Contact']
 
@@ -12,6 +20,61 @@ const contactDetails = {
 }
 
 const cvUrl = 'https://drive.google.com/uc?export=download&id=1Z5WHLvwUWT6GtHRsj-rJGJl8ph6UJNCY'
+
+const projects = [
+  {
+    title: 'BioSkinBD',
+    category: 'Frontend / E-commerce',
+    description: 'A responsive product catalogue focused on clear product presentation and a considered shopping experience.',
+    overview: 'An e-commerce website for skin, hair, and personal care products, designed around accessible browsing and clear product discovery.',
+    contributions: ['Completed unfinished interface work', 'Created the About Us page', 'Refined responsive layouts and performance'],
+    technologies: ['Tailwind CSS'],
+    repository: 'https://github.com/aminul-cse/BioSkinBd',
+    images: [
+      { src: bioSkinHome, alt: 'BioSkinBD homepage showing product highlights' },
+      { src: bioSkinAbout, alt: 'BioSkinBD About Us page with product collection' },
+    ],
+  },
+  {
+    title: 'BloodFinder',
+    category: 'Frontend / Web Application',
+    description: 'A blood donor directory interface designed to make finding and connecting with donors feel straightforward.',
+    overview: 'A donation-related web application for discovering blood donors, browsing available records, and organizing donor areas.',
+    contributions: ['Created the professional homepage', 'Improved the overall user interface', 'Refined responsive experiences across screen sizes'],
+    technologies: ['Angular'],
+    repository: 'https://github.com/aminul-cse/Blood-Finder',
+    images: [
+      { src: bloodFinderHome, alt: 'BloodFinder homepage with blood donor search' },
+      { src: bloodFinderAbout, alt: 'BloodFinder About page explaining the donor directory' },
+    ],
+  },
+  {
+    title: 'OnlineJobPortal',
+    category: 'Full-stack / Web Application',
+    description: 'A job portal interface for exploring roles and preparing company job listings.',
+    overview: 'A job portal application designed for companies to post opportunities and for employees to discover and apply for roles.',
+    contributions: ['Designed job discovery and company views', 'Prepared flows for job and application management', 'Planned application reference and interview-notification workflows'],
+    technologies: ['Angular'],
+    repository: 'https://github.com/aminul-cse/Demo-Online-Job-portal',
+    images: [
+      { src: onlineJobPortalHome, alt: 'OnlineJobPortal homepage showing job search and featured opportunities' },
+      { src: onlineJobPortalCompany, alt: 'OnlineJobPortal company dashboard with a job draft' },
+    ],
+  },
+  {
+    title: 'TeachMate',
+    category: 'Full-stack / MERN',
+    description: 'An academic management interface for routines, attendance, marks, and teacher-focused workflows.',
+    overview: 'A teacher-focused academic management application that brings routine management, attendance, marks, and related academic tools into one place.',
+    contributions: ['Built views for attendance and marks', 'Created administrative management screens', 'Structured a foundation for academic workflows'],
+    technologies: ['React', 'Node.js', 'Express', 'MongoDB', 'JWT', 'Tailwind CSS'],
+    repository: 'https://github.com/aminul-cse/teach-mate',
+    images: [
+      { src: teachMateMarks, alt: 'TeachMate student portal showing marks' },
+      { src: teachMateAdmin, alt: 'TeachMate admin panel showing teacher management' },
+    ],
+  },
+]
 
 function Header() {
   const [menuOpen, setMenuOpen] = useState(false)
@@ -279,8 +342,27 @@ function Skills() {
 
 function Projects() {
   const reduceMotion = useReducedMotion()
+  const [selectedProject, setSelectedProject] = useState(null)
+  const dialogRef = useRef(null)
   const reveal = { hidden: { opacity: 0, y: reduceMotion ? 0 : 20 }, visible: { opacity: 1, y: 0 } }
   const animation = { duration: 0.55, ease: [0.22, 1, 0.36, 1] }
+
+  useEffect(() => {
+    const dialog = dialogRef.current
+    if (!dialog || !selectedProject) return
+
+    if (!dialog.open) dialog.showModal()
+    const previousOverflow = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+
+    return () => {
+      document.body.style.overflow = previousOverflow
+    }
+  }, [selectedProject])
+
+  const closeProject = () => {
+    if (dialogRef.current?.open) dialogRef.current.close()
+  }
 
   return (
     <section id="projects" className="border-t border-zinc-900 py-24 sm:py-32" aria-labelledby="projects-heading">
@@ -296,10 +378,75 @@ function Projects() {
             <h2 id="projects-heading" className="mt-5 text-4xl font-semibold leading-[.95] tracking-[-.06em] text-zinc-100 sm:text-5xl">Projects.</h2>
           </div>
           <div className="self-end border-b border-zinc-800 pb-8 sm:pb-10">
-            <p className="max-w-xl text-xl leading-8 tracking-[-.025em] text-zinc-300 sm:text-2xl sm:leading-9">Selected projects will be showcased here soon.</p>
+            <p className="max-w-xl text-xl leading-8 tracking-[-.025em] text-zinc-300 sm:text-2xl sm:leading-9">A selection of web experiences shaped around clear journeys, responsive interfaces, and practical product needs.</p>
           </div>
         </motion.div>
+
+        <motion.div variants={reveal} transition={animation} className="mt-16 grid gap-5 md:grid-cols-2">
+          {projects.map((project) => (
+            <button
+              key={project.title}
+              type="button"
+              onClick={() => setSelectedProject(project)}
+              className="group overflow-hidden rounded-2xl border border-zinc-800 bg-zinc-900/35 text-left transition duration-300 hover:border-lime-300/50 hover:bg-zinc-900 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-lime-300"
+              aria-label={`View details for ${project.title}`}
+            >
+              <div className="aspect-[16/10] overflow-hidden border-b border-zinc-800 bg-zinc-950">
+                <img src={project.images[0].src} alt={project.images[0].alt} loading="lazy" className="size-full object-cover object-top transition duration-500 group-hover:scale-[1.025]" />
+              </div>
+              <div className="p-6 sm:p-7">
+                <p className="text-xs font-medium uppercase tracking-[.16em] text-lime-300">{project.category}</p>
+                <h3 className="mt-3 text-2xl font-semibold tracking-[-.04em] text-zinc-100">{project.title}</h3>
+                <p className="mt-3 max-w-lg text-sm leading-6 text-zinc-400 sm:text-base">{project.description}</p>
+                <div className="mt-6 flex items-end justify-between gap-4">
+                  <ul className="flex flex-wrap gap-2" aria-label={`${project.title} technologies`}>
+                    {project.technologies.map((technology) => <li key={technology} className="rounded-full border border-zinc-700 px-2.5 py-1 text-xs font-medium text-zinc-300">{technology}</li>)}
+                  </ul>
+                  <span className="inline-flex shrink-0 items-center gap-2 text-sm font-medium text-zinc-400 transition group-hover:text-lime-300">Details <ArrowUpRight /></span>
+                </div>
+              </div>
+            </button>
+          ))}
+        </motion.div>
       </motion.div>
+
+      <dialog
+        ref={dialogRef}
+        onClose={() => setSelectedProject(null)}
+        onClick={(event) => { if (event.target === event.currentTarget) closeProject() }}
+        className="m-auto w-[min(100%-2rem,68rem)] max-h-[calc(100dvh-2rem)] overflow-y-auto rounded-2xl border border-zinc-700 bg-zinc-950 p-0 text-zinc-100 shadow-2xl backdrop:bg-zinc-950/85"
+        aria-labelledby="project-dialog-title"
+      >
+        {selectedProject && <div className="relative p-5 sm:p-8">
+          <button type="button" onClick={closeProject} className="absolute right-4 top-4 z-10 grid size-10 place-items-center rounded-full border border-zinc-700 bg-zinc-950/90 text-xl text-zinc-200 transition hover:border-lime-300 hover:text-lime-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lime-300" aria-label={`Close ${selectedProject.title} details`}>×</button>
+          <div className="pr-12">
+            <p className="text-xs font-medium uppercase tracking-[.16em] text-lime-300">{selectedProject.category}</p>
+            <h3 id="project-dialog-title" className="mt-3 text-3xl font-semibold tracking-[-.05em] text-zinc-100 sm:text-5xl">{selectedProject.title}</h3>
+          </div>
+
+          <div className="mt-7 grid gap-4 sm:grid-cols-2">
+            {selectedProject.images.map((image) => <img key={image.alt} src={image.src} alt={image.alt} className="aspect-[16/10] w-full rounded-xl border border-zinc-800 bg-zinc-900 object-cover object-top" />)}
+          </div>
+
+          <div className="mt-8 grid gap-8 lg:grid-cols-[1.15fr_.85fr]">
+            <div>
+              <h4 className="text-sm font-medium uppercase tracking-[.16em] text-zinc-500">Overview</h4>
+              <p className="mt-3 max-w-2xl text-base leading-7 text-zinc-300">{selectedProject.overview}</p>
+              <h4 className="mt-8 text-sm font-medium uppercase tracking-[.16em] text-zinc-500">Selected work</h4>
+              <ul className="mt-4 space-y-3">
+                {selectedProject.contributions.map((contribution) => <li key={contribution} className="relative pl-5 text-sm leading-6 text-zinc-300"><span className="absolute left-0 top-[.65rem] size-1 rounded-full bg-lime-300" aria-hidden="true" />{contribution}</li>)}
+              </ul>
+            </div>
+            <div className="rounded-xl border border-zinc-800 bg-zinc-900/45 p-5 sm:p-6">
+              <h4 className="text-sm font-medium uppercase tracking-[.16em] text-zinc-500">Technology</h4>
+              <ul className="mt-4 flex flex-wrap gap-2">
+                {selectedProject.technologies.map((technology) => <li key={technology} className="rounded-full border border-zinc-700 px-3 py-1.5 text-xs font-medium text-zinc-200">{technology}</li>)}
+              </ul>
+              <a href={selectedProject.repository} target="_blank" rel="noopener noreferrer" className="mt-8 inline-flex items-center gap-2 rounded-full border border-zinc-700 px-4 py-2.5 text-sm font-medium text-zinc-100 transition hover:border-lime-300 hover:text-lime-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lime-300">View repository <Github /></a>
+            </div>
+          </div>
+        </div>}
+      </dialog>
     </section>
   )
 }
